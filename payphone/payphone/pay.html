@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarea PayPhone - Modo Desarrollador</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0;}
+        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 400px; }
+        h2 { color: #e65100; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; }
+        .price { font-size: 2em; font-weight: bold; color: #333; margin-bottom: 20px; display: block;}
+        
+        /* Caja para la respuesta del JSON */
+        #response-area { margin-top: 20px; text-align: left; background: #2d2d2d; color: #00ff00; padding: 15px; border-radius: 8px; display: none; font-family: monospace; font-size: 12px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Prueba de Pago PayPhone</h2>
+        <p>Tarea: Integración de botón de pagos</p>
+        <span class="price">$1.00</span>
+        
+        <div id="pp-button"></div>
+
+        <div id="response-area">
+            <div><strong>STATUS: TRANSACCIÓN COMPLETADA</strong></div>
+            <pre id="json-result">Esperando pago...</pre>
+        </div>
+    </div>
+
+    <script src="https://pay.payphonetodoesposible.com/api/button/js?appId=Gp6DNPcHokSjxCS5F3euZw"></script>
+
+    <script>
+    payphone.Button({
+        // 3. CONFIGURACIÓN CON TU TOKEN
+        token: "airuuQhW8V_LLV7T6k1boVH46T7xqUV6QglA_rdIz2kaztRHWc75syBJ9dOyLqNZllM9gZeDiz47ZQl77kNSR8E6gC625nv5uSkXmtViHXueRbL8GYx8wTeU_xG7iezizFCYFf1UOR8L8X298BFDd-xKMLqup_2JZHxPZUXTNzgbGbT2DFzAp8dFgSzv4QVJSxCHszuBsHYUffgTol0KnFjHTEYrZRhffQzpQ3Z--U5AaOc30jPJXry-iT0D7vIfjCXiy7KjA8TehJpvHCuF0HkkYl1dcm3CcxlVgLX3DWIa9pp1O-2-R3ntjtuxeqihBoNH4Q",
+
+        btnHorizontal: true,
+        btnCard: true,
+        
+        createOrder: function(actions) {
+            // Se define el cobro de $1.00 (100 centavos)
+            return actions.prepare({
+                amount: 100, 
+                amountWithoutTax: 100,
+                currency: "USD",
+                clientTransactionId: "tarea-" + Date.now(), // ID único
+                lang: "es" 
+            });
+        },
+
+        onComplete: function(model, actions) {
+            // 4. ESTO CUMPLE EL PASO 5 (Recibir respuesta)
+            console.log("Respuesta recibida:", model);
+            
+            // Mostramos el JSON en la pantalla
+            var responseBox = document.getElementById('response-area');
+            var jsonBox = document.getElementById('json-result');
+            
+            responseBox.style.display = 'block';
+            jsonBox.textContent = JSON.stringify(model, null, 2);
+        }
+    }).render("#pp-button");
+    </script>
+
+</body>
+</html>
